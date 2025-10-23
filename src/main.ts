@@ -7,13 +7,20 @@ import express from 'express';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Parse application/x-www-form-urlencoded (HTML form submissions)
   app.use(express.urlencoded({ extended: true }));
 
-  // Set up view engine (EJS) and views directory
   app.setBaseViewsDir(join(process.cwd(), 'views'));
   app.setViewEngine('ejs');
 
+  app.useStaticAssets(join(process.cwd(), 'public'));
+  app.useStaticAssets(join(process.cwd(), 'images'), { prefix: '/images' });
+
+  const expressApp = app.getHttpAdapter().getInstance();
+  expressApp.get('/styles.css', (_req: any, res: any) => {
+    res.sendFile(join(process.cwd(), 'views', 'styles.css'));
+  });
+
   await app.listen(process.env.PORT ?? 3000);
+  console.log(`Application is running on: http://localhost:${process.env.PORT ?? 3000}`);
 }
 bootstrap();

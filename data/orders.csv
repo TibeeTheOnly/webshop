@@ -1,5 +1,1 @@
-timestamp,name,email,product,quantity
-2025-10-21T19:37:59.725Z,saddas,hornyaktibor2@gmail.com,dast,1
-2025-10-21T19:46:38.781Z,saddas,hornyaktibor2@gmail.com,dast,1
-2025-10-21T19:52:56.507Z,Hornyák Tibor,Hungary,Budapest,1165,hornyaktibor2@gmail.com,Laptop,1
-2025-10-21T19:59:53.308Z,Hornyák Tibor,Hungary,Budapest,1165,hornyaktibor2@gmail.com,Keyboard,1
+timestamp,name,country,city,zip,email,product,quantity,card_last4,card_expiry,card_name,comments

@@ -6,35 +6,33 @@ import type { Response } from 'express';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  // Render a simple HTML form
   @Get()
   @Render('index')
   showForm() {
     return { title: 'Rendelés leadása', errors: {}, values: {} };
   }
-
-  // Handle form submission and save to CSV, then render success page
   @Post('order')
   async submitOrder(@Body() body: any, @Res() res: Response) {
-    // Normalize quantity to number if possible
-    const order = {
-      name: body.name?.toString() ?? '',
-      country: body.country?.toString() ?? '',
-      city: body.city?.toString() ?? '',
-      zip: body.zip?.toString() ?? '',
-      email: body.email?.toString() ?? '',
-      product: body.product?.toString() ?? '',
-      quantity: typeof body.quantity === 'string' ? Number(body.quantity) || body.quantity : body.quantity,
-    };
+    const { order, errors } = this.appService.parseAndValidate(body);
 
-    const errors = this.appService.validateOrder(order);
     if (Object.keys(errors).length > 0) {
-      return res
-        .status(HttpStatus.BAD_REQUEST)
-        .render('index', { title: 'Rendelés leadása', errors, values: order });
+      const safeValues = { ...order, payment: '', cardCvv: '', cardName: '' };
+      return res.status(HttpStatus.BAD_REQUEST).render('index', {
+        title: 'Rendelés leadása',
+        errors,
+        values: safeValues,
+      });
     }
 
     await this.appService.saveOrder(order);
-    return res.render('order-success', { title: 'Sikeres rendelés', order });
+
+    const digits = order.payment?.replace(/[^0-9]/g, '') ?? '';
+    const displayOrder = {
+      ...order,
+      cardLast4: digits.slice(-4),
+      payment: undefined,
+      cardCvv: undefined,
+    };
+    return res.render('order-success', { title: 'Sikeres rendelés', order: displayOrder });
   }
 }
